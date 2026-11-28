@@ -21,16 +21,10 @@ Success — `200`:
 ```json
 {
   "status": true,
-  "nickname": "MQRㅤBEN!!",
-  "region": "Singapore",
-  "topup_url": "/order/direct-top-up/free-fire",
-  "topup_label": "Top up Free Fire (Malaysia/Singapore)",
-  "topup_fields": ["Player ID"],
-  "topup_packs": [
-    { "name": "Weekly Membership", "price": "6.55" },
-    { "name": "100 Diamonds", "price": "3.78" },
-    { "name": "Monthly Membership", "price": "32.67" }
-  ]
+  "nickname": "WIB.OBETO!",
+  "region": "SG",
+  "allowedRegions": ["SG"],
+  "regionMatches": true
 }
 ```
 
@@ -46,37 +40,43 @@ Errors:
 
 ## Upstream request
 
-`POST https://redxgame.com/tools/check`
+`GET https://lysagaming.com/api/checkuid?gameId=1&uid=12640589473`
 
-Body:
+Query parameters:
+
+| Parameter | Value |
+| --- | --- |
+| `gameId` | `1` (Free Fire) |
+| `uid` | Player ID passed as a string |
+
+Example response:
 
 ```json
-{"game":"free-fire","inputs":{"user_id":"3083348729"}}
+{
+  "message": "WIB.OBETO!",
+  "region": "SG",
+  "allowedRegions": ["SG"],
+  "regionMatches": true
+}
 ```
 
-`game` is always `free-fire`. `user_id` is the player ID passed as a string.
+`message` is returned as `nickname`. `region`, `allowedRegions`, and `regionMatches` are passed through.
 
 Headers:
 
 | Header | Value |
 | --- | --- |
-| `accept` | `application/json` |
+| `accept` | `*/*` |
 | `accept-language` | `en-US,en;q=0.9,km;q=0.8,pt;q=0.7` |
-| `content-type` | `application/json` |
 | `priority` | `u=1, i` |
-| `x-requested-with` | `XMLHttpRequest` |
-| `x-xsrf-token` | Token matching the session cookie |
-| `cookie` | Full browser cookie from the checker page |
-| `Referer` | `https://redxgame.com/tools/free-fire-id-checker` |
-
-The `cookie` and `x-xsrf-token` must come from the same browser session.
+| `cookie` | Full browser cookie from the game page |
+| `Referer` | `https://lysagaming.com/games/1` |
 
 ## Configuration
 
-`REDXGAME_COOKIE` and `REDXGAME_XSRF_TOKEN` must be set in the server environment. They are never sent to the browser.
+`LYSAGAMING_COOKIE` must be set in the server environment. It is never sent to the browser.
 
 ```powershell
-$env:REDXGAME_COOKIE='cf_clearance=...; XSRF-TOKEN=...; redx_game_session=...'
-$env:REDXGAME_XSRF_TOKEN='...'
+$env:LYSAGAMING_COOKIE='__Host-authjs.csrf-token=...; __Secure-authjs.callback-url=...'
 node Check.Name.api/server.js
 ```
