@@ -29,7 +29,13 @@ async function lookupPlayerId(uid) {
   const text = await response.text();
 
   try {
-    return JSON.parse(text);
+    const data = JSON.parse(text);
+
+    if (!data.open_id && data.url) {
+      return { error: 'captcha_required', url: data.url };
+    }
+
+    return data;
   } catch {
     return { error: text };
   }

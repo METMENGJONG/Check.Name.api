@@ -22,6 +22,10 @@ module.exports = async (req, res) => {
   try {
     const data = await lookupPlayerId(id);
 
+    if (data.error === 'captcha_required') {
+      return send(res, 403, { error: 'captcha_required' });
+    }
+
     if (data.error) {
       return send(res, 400, data);
     }

@@ -97,6 +97,10 @@ http.createServer(async (req, res) => {
     try {
       const data = await lookupPlayerId(id);
 
+      if (data.error === 'captcha_required') {
+        return send(res, 403, JSON.stringify({ error: 'captcha_required' }), 'application/json');
+      }
+
       if (data.error) {
         return send(res, 400, JSON.stringify(data), 'application/json');
       }
