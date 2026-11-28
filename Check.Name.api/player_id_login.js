@@ -1,29 +1,24 @@
 async function lookupPlayerId(uid) {
-  const cookie = process.env.GARENA_COOKIE;
+  const cookie = process.env.REDXGAME_COOKIE;
+  const xsrfToken = process.env.REDXGAME_XSRF_TOKEN;
 
-  if (!cookie) {
-    throw new Error('Set GARENA_COOKIE to your shop.garena.sg cookie');
+  if (!cookie || !xsrfToken) {
+    throw new Error('Set REDXGAME_COOKIE and REDXGAME_XSRF_TOKEN');
   }
 
-  const response = await fetch('https://shop.garena.sg/api/auth/player_id_login', {
+  const response = await fetch('https://redxgame.com/tools/check', {
     method: 'POST',
     headers: {
-      accept: 'application/json, text/plain, */*',
-      'accept-language': 'en-US,en;q=0.9',
-      connection: 'keep-alive',
+      accept: 'application/json',
+      'accept-language': 'en-US,en;q=0.9,km;q=0.8,pt;q=0.7',
       'content-type': 'application/json',
+      priority: 'u=1, i',
+      'x-requested-with': 'XMLHttpRequest',
+      'x-xsrf-token': xsrfToken,
       cookie,
-      origin: 'https://shop.garena.sg',
-      referer: 'https://shop.garena.sg/?app=100067',
-      'sec-fetch-dest': 'empty',
-      'sec-fetch-mode': 'cors',
-      'sec-fetch-site': 'same-origin',
-      'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36',
-      'sec-ch-ua': '"Chromium";v="158", "Not.A/Brand";v="24", "Google Chrome";v="158"',
-      'sec-ch-ua-mobile': '?0',
-      'sec-ch-ua-platform': '"Windows"'
+      Referer: 'https://redxgame.com/tools/free-fire-id-checker'
     },
-    body: JSON.stringify({ app_id: 100067, login_id: String(uid) })
+    body: JSON.stringify({ game: 'free-fire', inputs: { user_id: String(uid) } })
   });
 
   const text = await response.text();
@@ -31,8 +26,8 @@ async function lookupPlayerId(uid) {
   try {
     const data = JSON.parse(text);
 
-    if (!data.open_id && data.url) {
-      return { error: 'captcha_required', url: data.url };
+    if (data.status === false) {
+      return { error: data.message || 'Lookup failed' };
     }
 
     return data;
@@ -44,7 +39,7 @@ async function lookupPlayerId(uid) {
 module.exports = { lookupPlayerId };
 
 if (require.main === module) {
-  const uid = process.argv[2] ?? '2014819739';
+  const uid = process.argv[2] ?? '3083348729';
 
   lookupPlayerId(uid)
     .then((data) => console.log(JSON.stringify(data)))

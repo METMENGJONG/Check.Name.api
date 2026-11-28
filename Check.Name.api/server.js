@@ -56,15 +56,16 @@ form.addEventListener('submit', async (event) => {
     region.textContent = 'Region: ' + (data.region || '-');
     resultBox.appendChild(region);
 
-    const openId = document.createElement('div');
-    openId.textContent = 'Open ID: ' + (data.open_id || '-');
-    resultBox.appendChild(openId);
+    if (data.topup_label) {
+      const topup = document.createElement('div');
+      topup.textContent = data.topup_label;
+      resultBox.appendChild(topup);
+    }
 
-    if (data.img_url && data.img_url.startsWith('https://')) {
-      const img = document.createElement('img');
-      img.src = data.img_url;
-      img.alt = '';
-      resultBox.appendChild(img);
+    if (Array.isArray(data.topup_packs) && data.topup_packs.length) {
+      const packs = document.createElement('div');
+      packs.textContent = data.topup_packs.map((pack) => pack.name + ' - ' + pack.price).join(', ');
+      resultBox.appendChild(packs);
     }
   } catch (error) {
     resultBox.textContent = '';
